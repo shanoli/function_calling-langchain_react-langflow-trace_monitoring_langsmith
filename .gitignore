@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+.env
+server.log
+nohup.out
+.vscode/
+.idea/
+*.swp

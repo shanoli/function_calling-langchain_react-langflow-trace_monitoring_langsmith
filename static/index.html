@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Assistant | Math & Weather</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #a855f7;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text: #f1f5f9;
+            --accent: #22d3ee;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            backdrop-filter: blur(12px);
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            text-align: center;
+            background: linear-gradient(to right, var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .input-group {
+            margin-bottom: 2rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 400;
+            color: #94a3b8;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3);
+        }
+
+        .flows {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .flow-btn {
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .flow-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .flow-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-section {
+            margin-top: 2rem;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+        }
+
+        .answer-text {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            color: white;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .stat-item {
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .stat-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .trace-container {
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            background: #020617;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .trace-item {
+            margin-bottom: 0.5rem;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 0.5rem;
+        }
+
+        .loading {
+            text-align: center;
+            display: none;
+            margin-top: 1rem;
+        }
+
+        .loader {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Smart Assistant</h1>
+
+        <div class="input-group">
+            <label for="query">What can I help you with today?</label>
+            <input type="text" id="query" placeholder="e.g., What is 125 * 8 and weather in Tokyo?">
+        </div>
+
+        <div class="flows">
+            <div class="flow-btn active" onclick="setFlow('function_calling')">Function Calling</div>
+            <div class="flow-btn" onclick="setFlow('langchain')">LangChain Agent</div>
+            <div class="flow-btn" onclick="setFlow('langgraph')">LangGraph Flow</div>
+        </div>
+
+        <button class="submit-btn" onclick="submitQuery()">Execute Flow</button>
+
+        <div class="loading" id="loader">
+            <div class="loader"></div>
+            <p style="margin-top: 0.5rem; color: var(--accent);">Processing agent steps...</p>
+        </div>
+
+        <div class="result-section" id="results">
+            <div class="card">
+                <div class="card-title">Assistant Response</div>
+                <div class="answer-text" id="answer"></div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="card-title">Execution Time</div>
+                    <div class="stat-value" id="execution-time">0ms</div>
+                </div>
+                <div class="stat-item">
+                    <div class="card-title">Agent Architecture</div>
+                    <div class="stat-value" id="agent-type">Native Gemini</div>
+                </div>
+                <div class="stat-item">
+                    <div class="card-title">Token Usage</div>
+                    <div class="stat-value" id="token-count">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="card-title">Est. Cost (USD)</div>
+                    <div class="stat-value" id="token-cost">$0.000000</div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 1.5rem;">
+                <div class="card-title">Agent Trace / Execution Steps</div>
+                <div class="trace-container" id="trace"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentFlow = 'function_calling';
+
+        function setFlow(flow) {
+            currentFlow = flow;
+            document.querySelectorAll('.flow-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            // Manual adjustment for names
+            if (flow === 'function_calling') document.querySelectorAll('.flow-btn')[0].classList.add('active');
+            if (flow === 'langchain') document.querySelectorAll('.flow-btn')[1].classList.add('active');
+            if (flow === 'langgraph') document.querySelectorAll('.flow-btn')[2].classList.add('active');
+        }
+
+        async function submitQuery() {
+            const query = document.getElementById('query').value;
+            if (!query) return;
+
+            const loader = document.getElementById('loader');
+            const results = document.getElementById('results');
+
+            loader.style.display = 'block';
+            results.style.display = 'none';
+
+            try {
+                const response = await fetch(`/api/flow/${currentFlow}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query })
+                });
+
+                const data = await response.json();
+
+                document.getElementById('answer').innerText = data.answer;
+                document.getElementById('execution-time').innerText = `${Math.round(data.execution_time_ms)}ms`;
+                document.getElementById('agent-type').innerText = data.agent_details;
+                document.getElementById('token-count').innerText = data.token_count || 0;
+                document.getElementById('token-cost').innerText = `$${(data.cost_usd || 0).toFixed(6)}`;
+
+                const traceContainer = document.getElementById('trace');
+                traceContainer.innerHTML = '';
+
+                if (data.trace && Array.isArray(data.trace)) {
+                    data.trace.forEach(item => {
+                        const div = document.createElement('div');
+                        div.className = 'trace-item';
+                        div.innerHTML = `<strong>Step:</strong> ${JSON.stringify(item)}`;
+                        traceContainer.appendChild(div);
+                    });
+                }
+
+                results.style.display = 'block';
+            } catch (error) {
+                alert('Execution failed. Check console.');
+                console.error(error);
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+
+</html>
